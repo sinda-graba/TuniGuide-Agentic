@@ -23,8 +23,12 @@ Format de retour de ask_question() :
 }
 """
 
+import json
+import logging
+import os
 import sys
 import re
+from datetime import datetime
 from pathlib import Path
 
 # ── Ajout de src/ au chemin d'importation ────────────────────────────────────
@@ -37,7 +41,10 @@ if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
 from rag_chain import build_rag, ask            # noqa: E402
-from langchain_core.documents import Document   # noqa: E402
+from agent import run_agent                     # noqa: E402
+
+logger = logging.getLogger("tuniguide")
+_TRACE_PATH = Path(__file__).resolve().parent.parent / "logs" / "agent_trace.jsonl"
 
 
 # ── Catalogue des documents (métadonnées fixes pour l'affichage) ─────────────
@@ -139,6 +146,7 @@ def _extract_sources(chunks: list) -> list[dict]:
         sources.append({
             "document":    catalog_entry.get("title", source),
             "short":       catalog_entry.get("short", source),
+            "type":        "document",
             "page":        page,
             "author":      meta.get("author") or catalog_entry.get("author", ""),
             "date":        meta.get("doc_date") or catalog_entry.get("date", ""),
@@ -150,6 +158,39 @@ def _extract_sources(chunks: list) -> list[dict]:
     # Tri : d'abord par document_id, puis par numéro de page
     sources.sort(key=lambda s: (s["document_id"], s["page"] if isinstance(s["page"], int) else 0))
     return sources
+
+
+def _enrich_agent_sources(sources: list[dict]) -> list[dict]:
+    """Ajoute à chaque source les clés attendues par l'interface et les tests."""
+    enriched = []
+    for s in sources:
+        if s["type"] == "document":
+            entry = DOCUMENT_CATALOG.get(s["document_id"], {})
+            base = {"document": entry.get("title", s["source_file"]),
+                    "short": entry.get("short", s["source_file"])}
+        elif s["type"] == "sql":
+            tables = ", ".join(s.get("tables", [])) or "?"
+            base = {"document": f"Base de démonstration (tables : {tables})",
+                    "short": "Base SQL", "author": "Données fictives",
+                    "date": "", "language": ""}
+        else:
+            base = {"document": s.get("title", s["url"]), "short": "Web",
+                    "author": "", "date": "", "language": ""}
+        enriched.append({**s, **base})
+    return enriched
+
+
+def _log_trace(question: str, result: dict) -> None:
+    """Journalise les actions de l'agent (une ligne JSON par question)."""
+    try:
+        _TRACE_PATH.parent.mkdir(exist_ok=True)
+        record = {"time": datetime.now().isoformat(timespec="seconds"), "question": question,
+                  "metrics": result["metrics"], "trace": result["trace"],
+                  "is_refusal": result["is_refusal"]}
+        with open(_TRACE_PATH, "a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except OSError:
+        logger.warning("Journal des traces non écrit.")
 
 
 # ── Fonctions publiques ───────────────────────────────────────────────────────
@@ -181,7 +222,8 @@ def initialize_rag():
         raise RuntimeError(f"Échec de l'initialisation RAG : {e}") from e
 
 
-def ask_question(question: str, vector_store, llm) -> dict:
+def ask_question(question: str, vector_store, llm,
+                 history: list | None = None, mode: str | None = None) -> dict:
     """
     Pose une question au système RAG et retourne un résultat structuré.
 
@@ -189,8 +231,10 @@ def ask_question(question: str, vector_store, llm) -> dict:
       question     : la question de l'utilisateur (fr ou en)
       vector_store : la base ChromaDB initialisée
       llm          : le LLM Groq initialisé
+      history      : messages précédents [{role, content}] (mémoire de l'agent)
+      mode         : "agent" (défaut) ou "rag" ; sinon variable TUNIGUIDE_MODE
 
-    Retourne :
+    Retourne (en mode agent s'ajoutent les clés "trace" et "metrics") :
     {
         "success":    bool,          # False si erreur technique
         "answer":     str,           # texte de la réponse
@@ -214,10 +258,32 @@ def ask_question(question: str, vector_store, llm) -> dict:
 
     question = question.strip()
 
+    # Appel à l'agent ; en cas d'échec, repli sur le RAG classique
+    fallback = None
+    mode = mode or os.getenv("TUNIGUIDE_MODE", "agent")
+    if mode == "agent" and llm is not None:
+        try:
+            result = run_agent(question, vector_store, llm, history=history)
+            if result["answer"]:
+                _log_trace(question, result)
+                return {
+                    "success":    True,
+                    "answer":     result["answer"],
+                    "sources":    _enrich_agent_sources(result["sources"]),
+                    "is_refusal": result["is_refusal"],
+                    "error":      None,
+                    "trace":      result["trace"],
+                    "metrics":    result["metrics"],
+                }
+        except Exception as e:
+            logger.exception("Échec de l'agent, repli sur le RAG classique.")
+            fallback = ("quota Groq atteint" if getattr(e, "status_code", None) == 429
+                        else "erreur de l'agent")
+
     # Appel au RAG
     try:
         raw = ask(question, vector_store, llm, verbose=False)
-    except ConnectionError as e:
+    except ConnectionError:
         return {
             "success":    False,
             "answer":     "",
@@ -271,4 +337,5 @@ def ask_question(question: str, vector_store, llm) -> dict:
         "sources":    sources,
         "is_refusal": refusal,
         "error":      None,
+        **({"fallback": fallback} if fallback else {}),
     }

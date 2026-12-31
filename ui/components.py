@@ -12,6 +12,8 @@ Fonctions :
   - render_chat_header()   : en-tête de la zone de chat
 """
 
+from html import escape
+
 import streamlit as st
 
 
@@ -37,11 +39,11 @@ def render_how_it_works():
         ("💬", "Posez une question",
          "En français ou en anglais sur le tourisme en Tunisie"),
         ("🔍", "Recherche documentaire",
-         "Le système recherche dans 3 documents officiels"),
+         "Documents officiels, base de démonstration et Web"),
         ("🤖", "Génération de réponse",
-         "L'IA formule une réponse fondée sur les documents"),
+         "L'agent combine les sources puis vérifie sa réponse"),
         ("📄", "Citations",
-         "Chaque réponse indique ses sources et numéros de page"),
+         "Pages, tables SQL ou liens Web"),
     ]
     for col, (icon, title, desc) in zip([c1, c2, c3, c4], cards):
         with col:
@@ -103,7 +105,7 @@ def render_chat_header():
     <div>
         <h3 style="margin:0;color:#1A3A5C">TuniGuide — Assistant documentaire</h3>
         <span style="font-size:0.8rem;color:#6B7E8F">
-            Basé sur 3 documents officiels · Français & English
+            4 documents officiels · Base SQL · Web · Français & English
         </span>
     </div>
 </div>
@@ -132,6 +134,23 @@ def render_sources(sources: list[dict], is_refusal: bool = False):
         # Regrouper par document
         docs_seen: dict[str, list] = {}
         for s in sources:
+            if s.get("type") == "web":
+                st.markdown(f"""
+<div class="tg-source-item">
+    <div class="doc-title">{escape(s.get('id', ''))} · Web</div>
+    <div class="doc-meta"><a href="{escape(s['url'])}" target="_blank" rel="noopener">{escape(s.get('document', ''))}</a></div>
+</div>
+""", unsafe_allow_html=True)
+                continue
+            if s.get("type") == "sql":
+                st.markdown(f"""
+<div class="tg-source-item">
+    <div class="doc-title">{escape(s.get('id', ''))} · {escape(s.get('document', ''))}</div>
+    <div class="doc-meta">Données fictives de démonstration</div>
+</div>
+""", unsafe_allow_html=True)
+                st.code(s.get("sql", ""), language="sql")
+                continue
             doc_id = s.get("document_id", s.get("document", ""))
             if doc_id not in docs_seen:
                 docs_seen[doc_id] = []
@@ -164,6 +183,28 @@ def render_sources(sources: list[dict], is_refusal: bool = False):
 """, unsafe_allow_html=True)
 
 
+def render_trace(trace: list | None, metrics: dict | None):
+    """Affiche les actions de l'agent et le coût de la réponse."""
+    if not metrics:
+        return
+    label = (f"🧭 Étapes de l'agent — {metrics['seconds']} s · {metrics['llm_calls']} appels LLM · "
+             f"{metrics['input_tokens'] + metrics['output_tokens']} tokens")
+    with st.expander(label, expanded=False):
+        for i, step in enumerate(trace or [], 1):
+            if step["step"] == "tool":
+                st.markdown(f"**{i}. {step['tool']}** ({step['seconds']} s)")
+                st.json(step["args"])
+            else:
+                verdict = "validée" if step.get("ok") else f"à corriger : {step.get('issue', '')}"
+                st.text(f"{i}. Vérification de la réponse — {verdict}")
+
+
+def render_fallback(reason: str | None):
+    """Signale que la réponse vient du RAG classique et non de l'agent."""
+    if reason:
+        st.warning(f"Réponse du RAG classique : l'agent n'a pas pu répondre ({reason}).")
+
+
 # ── Messages d'erreur ──────────────────────────────────────────────────────────
 
 def render_error(message: str):
@@ -177,13 +218,11 @@ def render_error(message: str):
 
 # ── Message de bienvenue (premier message de TuniGuide) ───────────────────────
 
-WELCOME_MESSAGE = """Bonjour ! Je suis **TuniGuide**, votre assistant documentaire sur le tourisme en Tunisie. 🌍
+WELCOME_MESSAGE = """Bonjour ! Je suis **TuniGuide**, votre assistant sur le tourisme en Tunisie. 🌍
 
-Je peux répondre à vos questions en **français** ou en **anglais** à partir de trois documents officiels :
-- Le guide pratique pour touristes 2024 (Carthage Group)
-- Les statistiques du tourisme tunisien 2023 (ONTT)
-- Le catalogue nature Discover Tunisia 2016 (ONTT)
-
-Posez votre question ci-dessous !
+Posez vos questions en **français** ou en **anglais**. Je combine trois sources :
+- quatre documents officiels (guide 2024, statistiques 2023, catalogue nature 2016, conseils aux voyageurs 2026)
+- une base d'hébergements et d'activités (**données fictives de démonstration**)
+- la recherche Web pour l'actualité
 
 *Hello! I can also answer your questions in English. Just ask!*"""

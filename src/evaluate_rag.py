@@ -1,7 +1,7 @@
 """
 evaluate_rag.py
 ---------------
-Rapport d'évaluation de la chaîne RAG TuniGuide — 3 documents.
+Rapport d'évaluation de la chaîne RAG TuniGuide (RAG classique).
 
 Dimensions évaluées :
   1. Retrieval Precision : document attendu récupéré ?
@@ -285,7 +285,7 @@ def build_report(eval_results: list) -> str:
     Modèle LLM       : openai/gpt-oss-120b (Groq)
     Modèle embeddings: paraphrase-multilingual-MiniLM-L12-v2
     Base vectorielle : ChromaDB — collection tuniguide_documents
-    Corpus           : 3 documents, 197 chunks
+    Corpus           : 4 documents, 251 chunks
       Document 1 : Tunisia Guide 2024 (Carthage Group, EN, 118 chunks)
       Document 2 : ONTT Extrait 2023 (FR, 38 chunks)
       Document 3 : Catalogue Nature Discover Tunisia 2016 (ONTT, FR, 41 chunks)
@@ -415,7 +415,7 @@ def build_report(eval_results: list) -> str:
      certains commencent par des mots isolés.
 
   3. CORPUS LIMITÉ
-     3 documents couvrent un périmètre restreint (pratique 2024,
+     4 documents couvrent un périmètre restreint (pratique 2024,
      statistiques 2023, nature 2016). Les questions sur les transports,
      la gastronomie, les prix actuels sont correctement refusées.
 

@@ -94,7 +94,7 @@ def render_sidebar() -> dict:
         st.markdown("**⚙️ Technologie**")
         st.markdown("""
 <div style="font-size:0.78rem;opacity:0.75;line-height:1.9">
-    🔍 RAG (Retrieval-Augmented Generation)<br>
+    🤖 Agentic RAG (LangGraph)<br>
     🧠 LLM : Groq<br>
     📊 Embeddings : Sentence Transformers<br>
     🗄️ Base vectorielle : ChromaDB<br>
@@ -107,8 +107,8 @@ def render_sidebar() -> dict:
         # ── Avertissement sources ──────────────────────────────────────
         st.markdown("""
 <div style="font-size:0.72rem;opacity:0.6;line-height:1.6;padding-bottom:1rem">
-    ℹ️ Les réponses sont fondées exclusivement sur les documents intégrés.
-    Les informations datent de 2016 à 2024 et peuvent ne plus être à jour.
+    ℹ️ Réponses fondées sur les documents (2016 à 2026), une base de démonstration
+    aux données fictives et le Web. Vérifiez les informations importantes.
 </div>
 """, unsafe_allow_html=True)
 

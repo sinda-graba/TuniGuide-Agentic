@@ -1,6 +1,6 @@
 # TuniGuide 🌍
 
-**Assistant documentaire intelligent pour le tourisme en Tunisie**
+**Assistant Agentic RAG multi-sources pour le tourisme en Tunisie**
 
 Projet universitaire — *Conception d'un assistant documentaire intelligent basé sur le RAG pour la découverte touristique et la préparation de séjours personnalisés en Tunisie.*
 
@@ -8,7 +8,7 @@ Projet universitaire — *Conception d'un assistant documentaire intelligent bas
 
 ## Présentation
 
-TuniGuide est un assistant conversationnel qui répond aux questions sur le tourisme en Tunisie **exclusivement à partir de documents PDF officiels**. Il cite systématiquement ses sources (nom du document et numéro de page) et refuse d'inventer des informations absentes du corpus.
+TuniGuide est un assistant conversationnel sur le tourisme en Tunisie. Il combine des **documents PDF officiels**, une **base SQL** de démonstration et la **recherche Web**, cite ses sources (page, table ou URL) et refuse d'inventer.
 
 L'assistant répond en **français ou en anglais** selon la langue de la question.
 
@@ -16,26 +16,44 @@ L'assistant répond en **français ou en anglais** selon la langue de la questio
 
 ## Architecture technique
 
+Agent unique (LangGraph) disposant de trois sources. Ce choix limite le nombre d'appels
+au LLM par rapport à une architecture multi-agent avec orchestrateur.
+
+```mermaid
+flowchart LR
+    Q[Question + historique] --> A[Agent LLM]
+    A -->|appel d'outil| T[Outils]
+    T -->|observations| A
+    T --- D[(Documents<br>ChromaDB)]
+    T --- S[(SQL<br>lecture seule)]
+    T --- W[Web]
+    A -->|brouillon| R[Reflection]
+    R -->|correction, 1 fois| A
+    R -->|validé| F[Réponse + sources + traces]
+    A -->|refus ou sans outil| F
 ```
-Question utilisateur
-       ↓
-Embeddings (Sentence Transformers)
-       ↓
-Recherche vectorielle (ChromaDB, k=7)
-       ↓
-Contexte documentaire (chunks + métadonnées)
-       ↓
-LLM Groq (openai/gpt-oss-120b)
-       ↓
-Réponse avec citations (document + page)
-```
+
+| Aspect | Mise en œuvre |
+|---|---|
+| Outils | `search_documents`, `query_database`, `search_web` (`src/agent.py`) |
+| Budget | 4 tours d'outils au maximum, une seule correction |
+| Mémoire | 6 derniers messages, tronqués |
+| Garde-fous | SQL en lecture seule, contenu Web traité comme non fiable, questions tronquées, refus sans source |
+| Traçabilité | `logs/agent_trace.jsonl` et panneau « Étapes de l'agent » |
+| Repli | RAG classique si l'agent échoue (`TUNIGUIDE_MODE=rag` pour le forcer) |
+
+La base SQL (`data/sql/`) contient trois tables reliées par clés étrangères : `destinations`,
+`hebergements`, `activites`. **Ses données sont fictives.** La recréer : `python src/sql_db.py`.
+
+Tests sans clé API : `python core/test_agent.py`. Comparatif RAG / Agentic RAG :
+`python src/compare_agentic.py` (résultats dans `data/processed/comparison/`).
 
 **Stack :**
 
 | Composant | Technologie | Version |
 |---|---|---|
 | Interface | Streamlit | 1.68.0 |
-| Orchestration | LangChain | 1.7.0 |
+| Orchestration | LangChain + LangGraph | 1.7.0 / 1.3.6 |
 | Embeddings | paraphrase-multilingual-MiniLM-L12-v2 | — |
 | Base vectorielle | ChromaDB (persistant) | 1.5.9 |
 | LLM | openai/gpt-oss-120b via Groq | — |
@@ -61,8 +79,8 @@ Réponse avec citations (document + page)
 ### 1. Cloner ou télécharger le projet
 
 ```bash
-git clone <url-du-repo>
-cd TuniGuide
+git clone https://github.com/sinda-graba/TuniGuide-Agentic.git
+cd TuniGuide-Agentic
 ```
 
 ### 2. Créer l'environnement virtuel
@@ -94,12 +112,25 @@ GROQ_API_KEY=votre_cle_api_groq
 
 Obtenir une clé gratuite sur [console.groq.com](https://console.groq.com).
 
+### 5. Construire la base documentaire
+
+La base vectorielle n'est pas versionnée. À exécuter une fois après le clonage :
+
+```powershell
+python src/vector_store.py      # document 1
+python src/ingest_doc2.py
+python src/ingest_doc3.py
+python src/ingest_doc4.py       # total attendu : 251 chunks
+```
+
+La base SQL est fournie (`data/sql/tuniguide.db`).
+
 ---
 
 ## Lancement
 
 ```powershell
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 L'application s'ouvre automatiquement sur `http://localhost:8501`.
@@ -120,15 +151,22 @@ TuniGuide/
 ├── .gitignore
 │
 ├── core/
-│   ├── rag_service.py            ← Service d'intégration RAG ↔ Streamlit
-│   └── test_rag_service.py       ← Tests indépendants du service
+│   ├── rag_service.py            ← Service d'intégration agent / RAG ↔ Streamlit
+│   ├── test_agent.py             ← Tests de l'agent (sans clé API)
+│   └── test_rag_service.py       ← Tests du service (clé Groq requise)
 │
 ├── ui/
 │   ├── styles.py                 ← Styles CSS (palette Tunisie)
 │   ├── components.py             ← Composants réutilisables
 │   └── sidebar.py                ← Barre latérale
 │
-├── src/                          ← Pipeline de traitement documentaire
+├── src/                          ← Agent, outils et pipeline documentaire
+│   ├── agent.py                  ← Agent LangGraph, outils, reflection, mémoire
+│   ├── sql_db.py                 ← Base SQL en lecture seule
+│   ├── web_search.py             ← Recherche Web
+│   ├── keyword_search.py         ← Recherche par mots-clés (complément)
+│   ├── usage.py                  ← Comptage des tokens, attente du quota
+│   ├── compare_agentic.py        ← Comparatif RAG / Agentic RAG
 │   ├── rag_chain.py              ← Chaîne RAG (prompt, retrieval, LLM)
 │   ├── vector_store.py           ← Accès ChromaDB
 │   ├── embeddings.py             ← Modèle d'embeddings
@@ -156,6 +194,7 @@ TuniGuide/
 │   └── evaluate_doc4.py          ← Évaluation spécifique doc 4 (17 questions)
 │
 ├── data/
+│   ├── sql/                      ← schema.sql, seed.sql, tuniguide.db
 │   ├── raw/                      ← PDF originaux (ne pas modifier)
 │   └── processed/
 │       ├── chunks/               ← JSON des chunks par document
@@ -168,7 +207,7 @@ TuniGuide/
 
 ## Réingestion des documents
 
-La base vectorielle est déjà prête dans `vectorstore/`. Pour réingérer un document après modification :
+Pour réingérer un document après modification :
 
 ```powershell
 # Document 2
@@ -191,6 +230,9 @@ python src/ingest_doc4.py
 
 ## Évaluation
 
+`evaluate_rag.py` et `evaluate_doc4.py` mesurent le **RAG classique seul**. La comparaison avec
+l'agent se fait avec `compare_agentic.py`.
+
 Lancer l'évaluation complète (19 questions, 4 documents) :
 
 ```powershell
@@ -203,7 +245,7 @@ Lancer l'évaluation spécifique au document 4 (17 questions) :
 python src/evaluate_doc4.py
 ```
 
-### Résultats d'évaluation (corpus complet)
+### Résultats d'évaluation du RAG classique (corpus complet)
 
 | Métrique | Score |
 |---|---|
@@ -229,9 +271,16 @@ python src/evaluate_doc4.py
 ## Limites connues
 
 1. **Notation horaire ambiguë (doc1, page 9)** : le document source indique `12:00 a.m.` pour le check-out — notation potentiellement incorrecte dans le document original.
-2. **Corpus limité** : 4 documents couvrent la pratique touristique, les statistiques, la nature et la sécurité. Les questions sur les prix, la météo ou les vols sont correctement refusées.
+2. **Corpus limité** : 4 documents couvrent la pratique touristique, les statistiques, la nature et la sécurité. Le RAG classique refuse les questions sur les prix, la météo ou les vols ; l'agent consulte la base de démonstration ou le Web.
 3. **Documents datés** : doc3 date de 2016, doc2 de 2023. Les données peuvent avoir évolué. Le LLM mentionne systématiquement la date des sources.
 4. **Règles spécifiques aux Français (doc4)** : certaines formalités (CNI, double nationalité franco-tunisienne) concernent uniquement les ressortissants français — distinction conservée dans les chunks.
+
+5. **Quota Groq gratuit** : l'agent fait plusieurs appels par question ; il attend puis réessaie,
+   et un bandeau signale un éventuel repli sur le RAG classique.
+6. **Recherche dans les tableaux (doc2)** : la similarité seule manque certains chiffres régionaux
+   (ex. lits à Djerba-Zarzis). L'agent ajoute une recherche par mots-clés, pas le RAG classique.
+7. **Réponses variables** : le choix des outils par le LLM peut rester incomplet sur une question composée.
+8. **Données SQL fictives** : hébergements, activités et tarifs de démonstration.
 
 ---
 

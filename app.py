@@ -7,7 +7,8 @@ Lancement :
     streamlit run app.py
 
 Architecture :
-    app.py → core/rag_service.py → src/rag_chain.py → ChromaDB + Groq
+    app.py → core/rag_service.py → src/agent.py → Documents (ChromaDB), SQL, Web + Groq
+                                  (repli : src/rag_chain.py)
 
 L'interface gère deux vues :
     - "home"  : page d'accueil avec présentation et exemples
@@ -38,6 +39,8 @@ from ui.components import (
     render_example_questions,
     render_chat_header,
     render_sources,
+    render_trace,
+    render_fallback,
     render_error,
     WELCOME_MESSAGE,
 )
@@ -185,6 +188,8 @@ def render_chat():
                     and not msg.get("is_refusal", False)
                     and msg.get("sources")):
                 render_sources(msg["sources"])
+            render_trace(msg.get("trace"), msg.get("metrics"))
+            render_fallback(msg.get("fallback"))
 
     # Traiter une question en attente (depuis la page d'accueil)
     pending = st.session_state.pop("_pending_question", None)
@@ -202,6 +207,11 @@ def render_chat():
         if not question:
             return
 
+        # Mémoire conversationnelle : les échanges précédents (hors erreurs)
+        history = [{"role": m["role"], "content": m["content"]}
+                   for m in st.session_state["messages"]
+                   if not m["content"].startswith("⚠️")]
+
         # Afficher le message de l'utilisateur
         with st.chat_message("user", avatar="👤"):
             st.markdown(question)
@@ -215,8 +225,8 @@ def render_chat():
 
         # Générer la réponse
         with st.chat_message("assistant", avatar="🌍"):
-            with st.spinner("TuniGuide recherche dans les documents…"):
-                result = ask_question(question, vs, llm)
+            with st.spinner("TuniGuide consulte ses sources…"):
+                result = ask_question(question, vs, llm, history=history)
 
             if not result["success"]:
                 render_error(result["error"])
@@ -231,12 +241,17 @@ def render_chat():
                 # Afficher les sources uniquement si ce n'est pas un refus
                 if not result["is_refusal"] and result["sources"]:
                     render_sources(result["sources"])
+                render_trace(result.get("trace"), result.get("metrics"))
+                render_fallback(result.get("fallback"))
 
                 st.session_state["messages"].append({
                     "role":       "assistant",
                     "content":    result["answer"],
                     "sources":    result["sources"],
                     "is_refusal": result["is_refusal"],
+                    "trace":      result.get("trace"),
+                    "metrics":    result.get("metrics"),
+                    "fallback":   result.get("fallback"),
                 })
 
 

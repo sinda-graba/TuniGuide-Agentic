@@ -7,12 +7,13 @@ Architecture :
   Question → Embeddings → Retrieval global → Prompt → Groq LLM → Réponse + Sources
 
 Retrieval :
-  Recherche globale k=7 sur les 197 chunks (3 documents)
+  Recherche globale k=7 sur les 251 chunks (4 documents)
 
 Corpus :
   - Document 1 : Tunisia Guide 2024 (Carthage Group, EN, 118 chunks)
   - Document 2 : ONTT Extrait 2023 (FR, 38 chunks)
   - Document 3 : Catalogue Nature Discover Tunisia 2016 (ONTT, FR, 41 chunks)
+  - Document 4 : Conseils aux voyageurs 2026 (MEAE, FR, 54 chunks)
 
 Modèle LLM       : openai/gpt-oss-120b (Groq)
 Modèle embeddings: paraphrase-multilingual-MiniLM-L12-v2
@@ -151,8 +152,7 @@ def hybrid_retrieve(vector_store, query: str) -> list[Document]:
     """
     Recherche globale sur l'ensemble du corpus (K_GLOBAL=7).
 
-    Avec 3 documents dont 2 en français (doc2=38 chunks, doc3=41 chunks)
-    et 1 en anglais (doc1=118 chunks), la recherche globale suffit :
+    Le corpus compte 4 documents (251 chunks). La recherche globale suffit :
     chaque document remonte naturellement sur ses sujets.
 
     La recherche ciblée forcée sur document_2 a été supprimée car

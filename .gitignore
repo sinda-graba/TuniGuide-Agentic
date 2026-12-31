@@ -25,3 +25,6 @@ vectorstore/
 
 # macOS
 .DS_Store
+
+# Traces et résultats locaux
+logs/
