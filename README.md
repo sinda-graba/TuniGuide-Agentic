@@ -285,5 +285,6 @@ python src/evaluate_doc4.py
 ---
 
 ## Auteur
+Sinda Graba
 
 Projet universitaire — 2026

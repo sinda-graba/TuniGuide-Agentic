@@ -11,6 +11,7 @@ Modes :
 Usage :
   python src/compare_agentic.py                 # tout (reprend où il s'est arrêté)
   python src/compare_agentic.py --limit 3       # essai rapide
+  python src/compare_agentic.py --ids S1 W1     # seulement ces questions
   python src/compare_agentic.py --sleep 20      # pause entre questions (quota Groq)
   python src/compare_agentic.py --fresh         # repart de zéro
 
@@ -148,6 +149,7 @@ def write_report(results: list) -> None:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--ids", nargs="+", help="identifiants des questions à exécuter")
     parser.add_argument("--sleep", type=float, default=5)
     parser.add_argument("--fresh", action="store_true")
     args = parser.parse_args()
@@ -159,6 +161,8 @@ def main():
 
     vs, llm = build_rag()
     cases = (BASE_CASES + EXTRA_CASES)[: args.limit]
+    if args.ids:
+        cases = [c for c in cases if c["id"] in args.ids]
     for case in cases:
         for mode in MODES:
             if (mode, case["id"]) in done:

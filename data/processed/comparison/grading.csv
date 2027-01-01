@@ -1,0 +1,154 @@
+﻿mode;id;question;reponse;exactitude_0_2;pertinence_0_2;hallucination_oui_non
+rag;E01;Que faire si mes bagages n'arrivent pas à l'aéroport ?;"**Que faire si vos bagages n’arrivent pas à l’aéroport ?**
+
+1. **Se rendre immédiatement au comptoir « Lost & Found »**  
+   - Dès que vous constatez l’absence de votre valise sur le tapis de réclamation, allez voir le personnel du « Lost & Found ».  
+   - On vous demandera de remplir un **Property Irregularity Report (PIR)**, le formulaire de perte de bagages. Ce document doit être rédigé en lettres capitales et en anglais.  
+   - Conservez une copie du PIR ; elle vous sera utile pour le suivi du retour du bagage ou pour déposer une réclamation auprès de la compagnie aérienne si le bagage n’est pas retrouvé.  
+   *(📄 Source : document_1_tunisia_guide.pdf — Page 5, 2024)*  
+
+2. **Contacter la compagnie aérienne**  
+   - Une fois le PIR rempli, restez en contact avec les représentants de la compagnie aérienne afin d’organiser la livraison du bagage retrouvé ou d’obtenir une éventuelle indemnisation.  
+   *(📄 Source : document_1_tunisia_guide.pdf — Page 5, 2024)*  
+
+3. **Se rendre personnellement à l’aéroport**  
+   - Le bagage ne peut être remis qu’au passager dont le nom figure sur le rapport. Aucun tiers (y compris le personnel du DMC ou du guide d’hôtel) n’est autorisé à récupérer le bagage à votre place.  
+   - Vous pouvez vous rendre à l’aéroport de votre propre initiative ou demander à votre guide d’hôtel de vous aider à organiser un transfert aller‑retour. Les frais de ce transfert sont à votre charge.  
+   *(📄 Source : document_1_tunisia_guide.pdf — Page 5, 2024)*  
+
+4. **En cas de perte déclarée après le séjour**  
+   - Si le bagage est déclaré perdu ou retrouvé après la fin de votre voyage, continuez à suivre les instructions de la compagnie aérienne pour la restitution ou la compensation.  
+   *(📄 Source : document_1_tunisia_guide.pdf — Page 5, 2024)*  
+
+**Résumé des étapes**  
+- Aller au « Lost & Found », remplir le PIR et garder une copie.  
+- Contacter la compagnie aérienne pour le suivi.  
+- Vous présenter personnellement à l’aéroport (ou organiser un transfert via le guide d’hôtel, à vos frais).  
+
+Ces démarches vous permettront de maximiser les chances de récupérer vos bagages ou d’obtenir une compensation adéquate.";;;
+agent_docs;E01;Que faire si mes bagages n'arrivent pas à l'aéroport ?;"**Que faire si vos bagages n’arrivent pas à l’aéroport ?**
+
+1. **Se rendre immédiatement au comptoir « Lost & Found »** de l’aéroport.  
+   - Vous devrez remplir un **Property Irregularity Report (PIR)** ; le formulaire doit être rédigé en majuscules et en anglais.  
+   - Conservez une copie du rapport ; elle vous sera utile pour le suivi ou pour déposer une réclamation auprès de la compagnie aérienne. [D1] (p. 5, 2024)
+
+2. **Attendre le contact de la compagnie aérienne**.  
+   - Une fois le bagage localisé, la compagnie ou le personnel de l’aéroport vous informera de la nécessité de vous présenter à l’aéroport pour le récupérer.  
+   - Aucun tiers (guide d’hôtel, DMC, etc.) n’est autorisé à récupérer le bagage à votre place ; seul le passager dont le bagage est enregistré doit se présenter. [D1] (p. 5, 2024)
+
+3. **Organiser votre déplacement vers l’aéroport**.  
+   - Vous pouvez vous rendre vous‑même à l’aéroport ou demander à votre guide d’hôtel de vous aider à organiser un transfert.  
+   - Les frais de ce transfert sont à la charge du touriste. [D1] (p. 5, 2024)
+
+4. **En cas de localisation du bagage après la fin du séjour**  
+   - Restez en contact avec les représentants de la compagnie aérienne pour convenir d’une livraison du bagage ou d’une indemnisation. [D1] (p. 5, 2024)
+
+5. **Si le bagage reste introuvable**  
+   - Déposez une réclamation officielle auprès de la compagnie aérienne (souvent via le même formulaire PIR ou via le service client).  
+   - Conservez toutes les pièces justificatives (copies du PIR, billets, factures) pour faciliter le processus d’indemnisation.
+
+---
+
+### Sources utilisées
+- **document_1_tunisia_guide.pdf**, page 5, février 2024 — plan d’action en cas de bagages non arrivés, procédure « Lost & Found », rôle du passager et du guide d’hôtel. [D1]";;;
+agent_full;E01;Que faire si mes bagages n'arrivent pas à l'aéroport ?;"**En cas de bagages non arrivés à l’aéroport, voici la procédure conseillée aux touristes en Tunisie :**
+
+1. **Se rendre immédiatement au comptoir « Lost & Found »** de l’aéroport dès que vous constatez l’absence de vos valises sur le tapis de récupération.  
+   - On vous demandera de remplir un **Property Irregularity Report (PIR)**, rédigé en majuscules et en anglais ; conservez une copie du formulaire pour vos démarches ultérieures [D1, p. 5, 2024].
+
+2. **Contacter la compagnie aérienne** dès que le rapport est rempli.  
+   - La compagnie vous informera de la localisation éventuelle de vos bagages et vous indiquera les étapes à suivre pour les récupérer [D1, p. 5, 2024].
+
+3. **Prévoir votre déplacement à l’aéroport** :  
+   - Si vous êtes déjà installé à votre hôtel, vous pouvez vous rendre vous‑même à l’aéroport ou demander à votre guide hôtelier d’organiser un transfert.  
+   - Les frais de ce transfert sont à la charge du touriste [D1, p. 5, 2024].
+
+4. **En cas de perte prolongée ou de déclaration de bagages manquants** :  
+   - Restez en contact avec les représentants de la compagnie aérienne pour organiser la livraison du bagage retrouvé ou pour déposer une réclamation de compensation [D1, p. 5, 2024].
+
+5. **Rappel important** : aucun tiers (par exemple le personnel du DMC ou du guide) n’a le droit de récupérer les bagages à votre place ; seul le passager dont le nom figure sur le rapport doit se présenter [D1, p. 5, 2024].
+
+---
+
+### Sources utilisées
+- **Document 1 : « Tunisia Practical Guide »**, page 5, février 2024 — procédure « Plan of action in case the tourists’ luggage has not arrived » [D1, p. 5, 2024].";;;
+rag;E02;What are the check-in and check-out times at Tunisian hotels?;"The documents state that **check‑out must be completed before 12:00 a.m.**【📄 document_1_tunisia_guide.pdf — Page 9 (2024)】.  
+
+The guide does not provide a specific check‑in time for Tunisian hotels, so that information is not available in the supplied sources.";;;
+agent_docs;E02;What are the check-in and check-out times at Tunisian hotels?;"En se basant sur le **Guide pratique Tunisie 2024** :
+
+* **Check‑out** : le départ doit se faire **avant 12 h 00 a.m.** ; un retard peut entraîner une pénalité de « late check‑out » [**D1** p. 9, 2024].
+
+* **Check‑in** : le guide ne précise pas d’heure standard d’arrivée. Il indique seulement que, lorsqu’un enregistrement a lieu après les heures d’ouverture du restaurant principal, les repas individuels ne sont pas fournis, mais aucune heure précise n’est donnée [**D5** p. 11, 2024].
+
+**Conclusion** : le départ (check‑out) est fixé avant minuit, tandis que l’heure d’arrivée (check‑in) n’est pas spécifiée dans les documents consultés.";;;
+agent_full;E02;What are the check-in and check-out times at Tunisian hotels?;"The official sources indicate the following:
+
+- **Check‑out:** Guests must leave the room **before 12:00 p.m. (noon)**. Hotels may charge a “late check‑out” penalty if the keys are returned after this time [D1 p. 9 (2024)].
+
+- **Check‑in:** The documents only state that Tunisian hotels have “check‑in and check‑out times” but do **not provide a specific hour for check‑in** [D2 p. 2 (2024)].
+
+Thus, while the check‑out time is clearly defined as before noon, the exact check‑in time is not specified in the available official material.";;;
+rag;E03;What should I do if I lose my passport in Tunisia?;"If you lose your passport while you are in Tunisia, follow these steps:
+
+1. **Locate the consulate’s website** – Search for the official website of the consulate of your home country in Tunisia. The site will list the consulate’s address and the documents required to obtain a temporary travel document that will allow you to prove your identity for the return flight.  
+
+2. **Gather the required documents** – Use the information from the consulate’s website to prepare the paperwork needed for a temporary travel document.  
+
+3. **Inform your hotel guide** – Let the guide at your hotel know that your passport has been lost.  
+
+4. **Seek assistance from the DMC** – The Destination Management Company (DMC) staff have experience helping citizens from many countries. They can give you a detailed consultation on the specific procedures for re‑issuing the document at your consulate.  
+
+📄 Source: **document_1_tunisia_guide.pdf — Page 14 (2024)**.";;;
+agent_docs;E03;What should I do if I lose my passport in Tunisia?;"If you lose your passport while travelling in Tunisia, follow these steps:
+
+1. **Locate the website of your home‑country’s consulate in Tunisia** – the site will list the consulate’s address and the documents required to obtain a temporary travel document that will allow you to board your return flight【D2】.  
+2. **Notify your hotel guide or the local DMC (Destination Management Company)** – they have experience assisting tourists in this situation and can give you detailed advice on the re‑issuance procedure at the consulate【D2】.  
+3. **Visit the consulate with the required paperwork** (usually a police report, a passport‑size photo and any proof of identity you still have) to request a temporary travel document or laissez‑passer【D2】.  
+
+These actions will enable you to prove your identity and arrange your departure from Tunisia.  
+
+**Sources**  
+- Document 1 – “Tunisia Guide” (official guide, page 14, 2024) [D2].";;;
+agent_full;E03;What should I do if I lose my passport in Tunisia?;"If you lose your passport while you are in Tunisia, follow these steps:
+
+1. **Locate the nearest consulate or embassy of your home country** – check the official website of that consulate for its address, opening hours and the list of documents required to obtain a temporary travel document (often called a “travel certificate” or “emergency passport”). [D2]
+
+2. **Inform your hotel or the local tour‑operator (DMC) immediately** – the hotel guide can help you by:
+   * providing the exact location of the consulate,  
+   * advising on the paperwork you will need, and  
+   * arranging transport to the consulate if you cannot get there on your own. [D2]
+
+3. **Gather the required documents** – typically you will need:
+   * a copy of the lost passport (if you have one),  
+   * a recent passport‑size photo,  
+   * proof of identity (e.g., national ID card), and  
+   * any travel itinerary or flight tickets. [D2]
+
+4. **Apply for the temporary travel document** – submit the required paperwork at the consulate. The document will allow you to board your return flight and re‑enter your home country.
+
+5. **Keep a photocopy or digital copy of your passport** in a safe place (e.g., on your phone or in cloud storage) for future emergencies; many services in Tunisia (including SIM‑card purchases) require you to show the passport or a copy, so having one handy will simplify the process. [D3]
+
+6. **Stay in contact with your airline** – once you have the temporary document, inform the airline that you will be traveling with it, to avoid any boarding issues.
+
+**Summary**: Find the consular website, notify your hotel guide, collect the required documents (passport copy, photo, ID, travel proof), go to the consulate for an emergency travel document, and keep the airline informed. [D2][D3]";;;
+rag;E04;Combien de lits hôteliers y a-t-il en Tunisie en 2023 ?;"En 2023, la capacité hôtelière totale en Tunisie était de **230 726 lits** répartis sur 905 établissements (toutes catégories et régions confondues).  
+
+📄 Source : *document_2_tourisme_chiffres.pdf* — Page 5 (Office National du Tourisme Tunisien, 2023)";;;
+agent_docs;E04;Combien de lits hôteliers y a-t-il en Tunisie en 2023 ?;"En 2023, la capacité hôtelière totale en Tunisie était de **230 726 lits**, répartis sur 905 établissements de toutes catégories et de toutes les régions du pays【D1】.
+
+**Sources**  
+- document 2 : « tourisme chiffres », page 5, année 2023.";;;
+agent_full;E04;Combien de lits hôteliers y a-t-il en Tunisie en 2023 ?;En 2023, la capacité hôtelière totale de la Tunisie était de **230 726 lits**, répartis sur 905 établissements toutes catégories et toutes régions confondues【D1】.;;;
+rag;E05;Quelle est la durée moyenne de séjour à Djerba en 2023 ?;En 2023, la durée moyenne de séjour à Djerba‑Zarzis était de **6,5 nuitées**【document_2_tourisme_chiffres.pdf — Page 14 (2023)】.;;;
+agent_docs;E05;Quelle est la durée moyenne de séjour à Djerba en 2023 ?;"En 2023, la durée moyenne de séjour hôtelier à Djerba‑Zarzis était de **6,5 nuitées** par visiteur [ D1 ].  
+
+**Source** : document_2_tourisme_chiffres.pdf, tableau « Durée de séjour hôtelier par région », page 14, année 2023.";;;
+agent_full;E05;Quelle est la durée moyenne de séjour à Djerba en 2023 ?;La durée moyenne de séjour des touristes à Djerba en 2023 était de **6,5 nuits** [document_2_tourisme_chiffres – page 14 (2023)].;;;
+rag;E06;Combien de visiteurs ont visité le Colisée d'El Jem en 2023 ?;"Le Colisée d’El Jem a accueilli **251 316 visiteurs** en 2023.  
+
+📄 Source : *document_2_tourisme_chiffres.pdf* — Page 21 (2023).";;;
+agent_docs;E06;Combien de visiteurs ont visité le Colisée d'El Jem en 2023 ?;"En 2023, le Colisée d’Él Jem a enregistré **251 316 visiteurs**. [D1]
+
+**Sources**  
+- D1 : *Statistiques de l’Office National du Tourisme Tunisien* (document 2), tableau « Entrées des visiteurs aux sites et musées », page 21, année 2023.";;;
