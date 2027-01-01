@@ -50,3 +50,13 @@ def search_keywords(vector_store, query: str, k: int = 3,
             scored.append((sum(weights[t] for t in matched), -position, text, meta))
     scored.sort(reverse=True, key=lambda item: item[:2])
     return [Document(page_content=text, metadata=meta) for _, _, text, meta in scored[:k]]
+
+
+def passages_containing(vector_store, phrases: tuple, document_id: str) -> list[Document]:
+    """Passages d'un document contenant l'une des expressions (espaces ignorés)."""
+    data = vector_store.get(include=["documents", "metadatas"])
+    wanted = [" ".join(p.split()).lower() for p in phrases]
+    return [Document(page_content=text, metadata=meta)
+            for text, meta in zip(data["documents"], data["metadatas"])
+            if meta.get("document_id") == document_id
+            and any(p in " ".join(text.split()).lower() for p in wanted)]

@@ -194,6 +194,8 @@ def render_trace(trace: list | None, metrics: dict | None):
             if step["step"] == "tool":
                 st.markdown(f"**{i}. {step['tool']}** ({step['seconds']} s)")
                 st.json(step["args"])
+            elif step["step"] == "forced_search":
+                st.text(f"{i}. Source non consultée : recherche imposée ({step['tool']})")
             else:
                 verdict = "validée" if step.get("ok") else f"à corriger : {step.get('issue', '')}"
                 st.text(f"{i}. Vérification de la réponse — {verdict}")

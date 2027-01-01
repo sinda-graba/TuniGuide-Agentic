@@ -122,14 +122,14 @@ class AgentTests(unittest.TestCase):
         self.assertIn("Djerba, Tozeur", sql_db.schema_description())
 
     def test_scope_rule_is_in_prompt(self):
-        llm = ScriptedLLM(say("[REFUS] Hors périmètre."))
+        llm = ScriptedLLM(say("[HORS] [REFUS] Hors périmètre."))
         result = agent.run_agent("Qui a gagné la Coupe du monde ?", FakeStore(), llm)
         self.assertIn("PÉRIMÈTRE", llm.received[0][0].content)
         self.assertNotIn("{refusal}", llm.received[0][0].content)
         self.assertTrue(result["is_refusal"])
 
     def test_history_reaches_llm_without_old_ids(self):
-        llm = ScriptedLLM(say("6,5 nuits."))
+        llm = ScriptedLLM(say("6,5 nuits."), say("6,5 nuits."), say(OK))
         agent.run_agent("Et leur durée de séjour ?", FakeStore(), llm, history=[
             {"role": "user", "content": "Combien de lits à Djerba ?"},
             {"role": "assistant", "content": "53 114 lits [D1]."}])
@@ -173,6 +173,63 @@ class AgentTests(unittest.TestCase):
         with mock.patch("web_search.search_web") as web:
             agent.run_agent("Météo ?", FakeStore(), llm, enabled=("documents",))
         web.assert_not_called()
+
+
+class NoToolTests(unittest.TestCase):
+    def test_answer_without_search_is_forced_to_search(self):
+        store = FakeStore()
+        llm = ScriptedLLM(say("[REFUS] Aucune information."), say("Réponse [D1]."), say(OK))
+        result = agent.run_agent("Quelles activités à Sfax ?", store, llm)
+        self.assertTrue(store.calls)
+        self.assertFalse(result["is_refusal"])
+        self.assertEqual(result["answer"], "Réponse [D1].")
+        self.assertEqual(result["trace"][0]["step"], "forced_search")
+
+    def test_out_of_scope_is_not_searched(self):
+        store = FakeStore()
+        llm = ScriptedLLM(say("[HORS] [REFUS] Désolé."))
+        result = agent.run_agent("Qui a gagné la Coupe du monde ?", store, llm)
+        self.assertEqual(store.calls, [])
+        self.assertEqual(result["metrics"]["llm_calls"], 1)
+        self.assertEqual(result["answer"], "Désolé.")
+
+
+class SafetyAndWeatherTests(unittest.TestCase):
+    def test_forgotten_weather_search_is_forced_with_place_from_history(self):
+        llm = ScriptedLLM(call("search_documents", query="x"), say("Pas de météo [D1]."),
+                          say("18 °C [W1]."), say(OK))
+        web = [{"title": "Météo", "url": "https://example.org/m", "snippet": "18 °C"}]
+        with mock.patch("web_search.search_web", return_value=web) as search:
+            result = agent.run_agent("Et la météo aujourd'hui ?", FakeStore(), llm, history=[
+                {"role": "user", "content": "Quelles activités proposez-vous à Sfax ?"}])
+        search.assert_called_once_with("météo Sfax aujourd'hui")
+        self.assertEqual(result["answer"], "18 °C [W1].")
+
+    def test_zone_advice_is_added_for_safety_questions(self):
+        path = ROOT / "data/processed/chunks/document_4_chunks.json"
+        chunks = json.loads(path.read_text(encoding="utf-8"))
+        found = keyword_search.passages_containing(
+            RealChunks(chunks), agent.ZONE_ADVICE, "document_4")
+        text = " ".join(d.page_content for d in found)
+        self.assertIn("formellement déconseillée", text)
+        self.assertIn("Sud-Ouest", text)
+
+    def test_climate_page_is_flagged(self):
+        llm = ScriptedLLM(call("search_web", query="météo Tozeur"), say("Moyennes [W1]."), say(OK))
+        web = [{"title": "Climate Tozeur", "url": "https://en.climate-data.org/x", "snippet": "16 °C"}]
+        with mock.patch("web_search.search_web", return_value=web):
+            agent.run_agent("Météo à Tozeur ?", FakeStore(), llm)
+        observation = llm.received[1][-1].content
+        self.assertIn("moyennes climatiques", observation)
+
+
+class RealChunks:
+    def __init__(self, chunks):
+        self.chunks = chunks
+
+    def get(self, include):
+        return {"documents": [c["content"] for c in self.chunks],
+                "metadatas": [c["metadata"] for c in self.chunks]}
 
 
 class KeywordSearchTests(unittest.TestCase):
