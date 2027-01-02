@@ -10,3 +10,6 @@
 
 | mode | n | seconds | wait_seconds | llm_calls | input_tokens | output_tokens | keyword_score | language_ok | refusal_ok |
 |---|---|---|---|---|---|---|---|---|---|
+| rag | 9 | 11.79 | 1.26 | 1.00 | 2572.00 | 411.11 | 0.21 | 1.00 | 0.56 |
+| agent_docs | 9 | 55.29 | 1.23 | 4.22 | 12280.22 | 1249.78 | 0.50 | 0.89 | 0.89 |
+| agent_full | 9 | 38.91 | 0.00 | 3.56 | 9335.00 | 908.11 | 1.00 | 1.00 | 1.00 |
