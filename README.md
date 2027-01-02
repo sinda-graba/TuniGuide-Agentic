@@ -2,7 +2,9 @@
 
 **Assistant Agentic RAG multi-sources pour le tourisme en Tunisie**
 
-Projet universitaire — *Conception d'un assistant documentaire intelligent basé sur le RAG pour la découverte touristique et la préparation de séjours personnalisés en Tunisie.*
+Projet universitaire (module Prompt Engineering & Agentic IA, 5ème année Génie Informatique DS) — *évolution d'un assistant RAG sur le tourisme en Tunisie vers un système Agentic RAG multi-sources (documents, SQL, Web).*
+
+📄 **[Rapport du projet (PDF)](rapport/Rapport_TuniGuide.pdf)**
 
 ---
 
@@ -45,7 +47,7 @@ flowchart LR
 La base SQL (`data/sql/`) contient trois tables reliées par clés étrangères : `destinations`,
 `hebergements`, `activites`. **Ses données sont fictives.** La recréer : `python src/sql_db.py`.
 
-Tests sans clé API : `python core/test_agent.py`. Comparatif RAG / Agentic RAG :
+25 tests automatiques, sans clé API : `python core/test_agent.py`. Comparatif RAG / Agentic RAG :
 `python src/compare_agentic.py` (résultats dans `data/processed/comparison/`).
 
 **Stack :**
@@ -149,6 +151,9 @@ TuniGuide/
 ├── .env                          ← Clé API (ne pas versionner)
 ├── .env.example                  ← Modèle de configuration
 ├── .gitignore
+├── test_installation.py
+│
+├── rapport/                      ← Rapport du projet (PDF)
 │
 ├── core/
 │   ├── rag_service.py            ← Service d'intégration agent / RAG ↔ Streamlit
@@ -198,7 +203,8 @@ TuniGuide/
 │   ├── raw/                      ← PDF originaux (ne pas modifier)
 │   └── processed/
 │       ├── chunks/               ← JSON des chunks par document
-│       └── images/               ← Images extraites (formulaire PIR doc1)
+│       ├── images/               ← Images extraites (formulaire PIR doc1)
+│       └── comparison/           ← Résultats du comparatif RAG / Agentic RAG
 │
 └── vectorstore/                  ← Base ChromaDB persistante (251 chunks)
 ```
@@ -268,13 +274,28 @@ python src/evaluate_doc4.py
 
 ---
 
+## Comparatif RAG classique / Agentic RAG
+
+Neuf questions de mémoire, SQL, Web, multi-sources et garde-fous, une exécution chacune, notées à la main :
+
+| Moyenne sur 9 questions | RAG classique | Agent, documents seuls | Agent complet |
+|---|---|---|---|
+| Questions résolues | 3,5 / 9 | 5,5 / 9 | 8,5 / 9 |
+| Temps moyen | 11,8 s | 55,3 s | 38,9 s |
+| Appels au LLM | 1,0 | 4,2 | 3,6 |
+| Tokens d'entrée | 2 572 | 12 280 | 9 335 |
+
+Sur cinq questions purement documentaires (E01 à E05), l'agent n'améliore pas l'exactitude et coûte plus cher.
+Les temps incluent les attentes liées au quota Groq. Détail et limites dans le [rapport](rapport/Rapport_TuniGuide.pdf).
+
+---
+
 ## Limites connues
 
 1. **Notation horaire ambiguë (doc1, page 9)** : le document source indique `12:00 a.m.` pour le check-out — notation potentiellement incorrecte dans le document original.
 2. **Corpus limité** : 4 documents couvrent la pratique touristique, les statistiques, la nature et la sécurité. Le RAG classique refuse les questions sur les prix, la météo ou les vols ; l'agent consulte la base de démonstration ou le Web.
-3. **Documents datés** : doc3 date de 2016, doc2 de 2023. Les données peuvent avoir évolué. Le LLM mentionne systématiquement la date des sources.
+3. **Documents datés** : doc3 date de 2016, doc2 de 2023. Les données peuvent avoir évolué. L'assistant cite les sources avec leur date.
 4. **Règles spécifiques aux Français (doc4)** : certaines formalités (CNI, double nationalité franco-tunisienne) concernent uniquement les ressortissants français — distinction conservée dans les chunks.
-
 5. **Quota Groq gratuit** : l'agent fait plusieurs appels par question ; il attend puis réessaie,
    et un bandeau signale un éventuel repli sur le RAG classique.
 6. **Recherche dans les tableaux (doc2)** : la similarité seule manque certains chiffres régionaux
@@ -287,4 +308,4 @@ python src/evaluate_doc4.py
 ## Auteur
 Sinda Graba
 
-Projet universitaire — 2026
+Projet universitaire — 2026/2027
